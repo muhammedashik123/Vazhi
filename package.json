@@ -1,0 +1,17 @@
+{
+  "name": "vazhi",
+  "version": "1.0.0",
+  "description": "Vazhi — a 2–4 player wall-and-pawn race, playable online with friends or computer players. Node.js + Socket.IO",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  }
+}

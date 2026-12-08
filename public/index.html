@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="theme-color" content="#161a21">
+<title>Vazhi — the path</title>
+<link rel="manifest" href="/manifest.json">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Noto+Sans+Malayalam:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#161a21; --bg2:#1f2430; --panel:#262c3a; --line:rgba(255,255,255,.09);
+    --ink:#f3f4f7; --mute:#9aa3b5; --ink-d:#1c2029;
+    --maple:#ead9b8; --maple-d:#d8c49b; --frame:#3b2f24; --wall:#c8553d; --wall-d:#8f3a28;
+    --amber:#ffb84a; --amber-d:#c98612; --green:#3dc47a; --red:#e8505b;
+    --font:"Nunito","Noto Sans Malayalam",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    --sb:env(safe-area-inset-bottom,0px); --st:env(safe-area-inset-top,0px);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{font-family:var(--font);background:radial-gradient(120% 80% at 50% -10%,#2a3242 0%,var(--bg) 60%);color:var(--ink);position:fixed;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;}
+  button,input{font-family:inherit;}
+  :focus-visible{outline:3px solid var(--amber);outline-offset:2px;}
+  #app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:var(--st);}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 14px 6px;}
+  .brand{display:flex;align-items:center;gap:10px;font-weight:900;font-size:22px;letter-spacing:.3px;}
+  .brand .mark{width:30px;height:30px;border-radius:9px;background:var(--maple);display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:2px;padding:4px;}
+  .brand .mark i{background:var(--frame);border-radius:2px;} .brand .mark i:nth-child(2){background:var(--wall);}
+  .code{font-size:13px;font-weight:900;letter-spacing:2px;background:var(--amber);color:var(--ink-d);padding:3px 10px;border-radius:999px;}
+  .code:empty{display:none;}
+  .ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:17px;cursor:pointer;display:grid;place-items:center;position:relative;}
+  .ib.hide{display:none;} .ib.txt{width:auto;padding:0 12px;font-size:13px;font-weight:800;}
+  .ib:active{transform:scale(.94);}
+
+  .screen{flex:1;overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch;} .screen.hidden{display:none!important;}
+  .wrap{max-width:440px;margin:0 auto;padding:6px 16px calc(30px + var(--sb));}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;}
+  h2{margin:0 0 10px;font-size:20px;} .lbl{font-size:13px;font-weight:800;color:var(--mute);margin:12px 0 6px;letter-spacing:.3px;text-transform:uppercase;}
+  input{width:100%;font-size:16px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);}
+  input::placeholder{color:#6f788a;} input:focus{border-color:var(--amber);outline:none;}
+  .row{display:flex;gap:10px;align-items:center;}
+  .btn{border:none;cursor:pointer;font-weight:900;font-size:16px;border-radius:14px;padding:12px 20px;color:var(--ink-d);background:var(--maple);box-shadow:0 4px 0 var(--maple-d);transition:transform .08s;line-height:1.1;}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--maple-d);}
+  .btn.go{background:var(--green);color:#082b18;box-shadow:0 4px 0 #1f8a52;} .btn.go:active{box-shadow:0 1px 0 #1f8a52;}
+  .btn.amber{background:var(--amber);box-shadow:0 4px 0 var(--amber-d);} .btn.amber:active{box-shadow:0 1px 0 var(--amber-d);}
+  .btn.danger{background:var(--red);color:#fff;box-shadow:0 4px 0 #9c2a33;}
+  .btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line);box-shadow:none;}
+  .btn:disabled{opacity:.45;cursor:default;} .btn small{display:block;font-size:11px;font-weight:700;opacity:.8;margin-top:3px;}
+  .pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+  .pick button{text-align:left;border:2px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:14px;padding:10px 12px;cursor:pointer;}
+  .pick button.on{border-color:var(--amber);background:#2f2a1f;} .pick b{display:block;font-size:16px;} .pick span{font-size:12px;color:var(--mute);display:block;line-height:1.3;}
+  .step{display:flex;align-items:center;gap:10px;} .step button{width:44px;height:44px;border-radius:12px;border:none;background:var(--bg2);color:var(--ink);font-size:22px;font-weight:900;cursor:pointer;}
+  .step output{min-width:40px;text-align:center;font-size:24px;font-weight:900;} .step .hint{font-size:13px;color:var(--mute);}
+  .rooms{display:flex;flex-direction:column;gap:8px;} .room{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:14px;background:var(--bg2);}
+  .room b{font-size:16px;} .room small{color:var(--mute);display:block;} .empty{color:var(--mute);text-align:center;padding:12px 4px;}
+  .big{font-size:40px;font-weight:900;letter-spacing:6px;text-align:center;margin:4px 0;}
+  .seats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;}
+  .seat{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:12px;padding:8px 10px;font-weight:800;min-width:0;}
+  .seat span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .seat.open{background:transparent;border:2px dashed var(--line);color:var(--mute);font-weight:700;}
+  .seat .x{margin-left:auto;background:none;border:none;color:var(--mute);font-size:16px;cursor:pointer;}
+  .dot{width:28px;height:28px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;}
+  .rules{background:var(--bg2);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.45;color:#d7dbe3;} .rules b{color:var(--ink);}
+  .foot{text-align:center;color:#5f6879;font-size:12px;margin-top:6px;}
+
+  /* game */
+  #game{display:flex;flex-direction:column;overflow:hidden;}
+  .players{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:4px 10px;}
+  .chip{display:flex;align-items:center;gap:7px;background:var(--panel);border:2px solid var(--line);border-radius:999px;padding:4px 12px 4px 5px;font-weight:800;font-size:14px;max-width:100%;transition:border-color .25s,box-shadow .25s;}
+  .chip .dot{width:30px;height:30px;} .chip .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:92px;}
+  .chip .w{font-size:12px;color:var(--mute);white-space:nowrap;} .chip .w b{color:var(--ink);}
+  .chip.turn{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,184,74,.25),0 0 18px rgba(255,184,74,.5);}
+  .chip.turn .dot{animation:bob 1.1s ease-in-out infinite;} @keyframes bob{50%{transform:translateY(-3px);}}
+  .chip.done{opacity:.6;} .chip.off{opacity:.5;} .chip .tag{font-size:11px;font-weight:900;padding:1px 7px;border-radius:999px;background:var(--amber);color:var(--ink-d);}
+  .boardwrap{flex:1;min-height:0;display:grid;place-items:center;padding:6px 10px;position:relative;}
+  .board{width:min(100%,var(--bmax,560px));aspect-ratio:1;border-radius:12px;background:var(--frame);padding:1.6%;box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);}
+  .board svg{width:100%;height:100%;display:block;overflow:visible;}
+  .sq{fill:var(--maple);stroke:none;} .sq:nth-child(odd){fill:#e4d2ae;}
+  .sq.can{fill:var(--amber);cursor:pointer;animation:pulse 1.2s ease-in-out infinite;} @keyframes pulse{50%{fill:#ffd189;}}
+  .sq.last{stroke:#fff;stroke-width:.1;}
+  .wall{fill:var(--wall);stroke:var(--wall-d);stroke-width:.05;} .wall.new{animation:wallin .35s cubic-bezier(.3,1.5,.5,1);transform-box:fill-box;transform-origin:center;}
+  @keyframes wallin{from{transform:scale(.2);}}
+  .slot{fill:transparent;cursor:pointer;} .board.wallmode .slot{fill:rgba(200,85,61,.09);}
+  .board.wallmode .sq{fill:#e2d0ab;} .slot:hover{fill:rgba(200,85,61,.75);}
+  .pawn{transition:transform .35s cubic-bezier(.3,1.4,.5,1);} .pawn .body{stroke:#fff;stroke-width:.1;} .pawn text{font:900 .5px var(--font);fill:#fff;text-anchor:middle;dominant-baseline:central;pointer-events:none;}
+  .pawn.turn .body{stroke:var(--amber);stroke-width:.14;} .pawn.done{opacity:.5;}
+  .goalbar{opacity:.85;}
+  .status{text-align:center;padding:2px 12px;min-height:46px;}
+  .status .who{font-size:18px;font-weight:900;line-height:1.2;} .status .who.me{color:var(--amber);}
+  .status .log{font-size:13px;color:var(--mute);}
+  .actions{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;padding:6px 10px calc(10px + var(--sb));min-height:60px;}
+  .pop{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);background:var(--amber);color:var(--ink-d);font-weight:900;font-size:18px;padding:8px 18px;border-radius:14px;box-shadow:0 12px 30px rgba(0,0,0,.5);pointer-events:none;animation:popin 1.6s cubic-bezier(.2,1.4,.4,1) forwards;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis;}
+  .pop.soft{background:var(--panel);color:var(--ink);border:1px solid var(--line);}
+  @keyframes popin{0%{opacity:0;transform:translate(-50%,12px) scale(.7);}14%{opacity:1;transform:translate(-50%,0) scale(1.05);}22%{transform:translate(-50%,0) scale(1);}80%{opacity:1;}100%{opacity:0;transform:translate(-50%,-10px);}}
+
+  .overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(8,10,14,.75);} .overlay.hidden{display:none;}
+  .panel{width:100%;max-width:380px;background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;text-align:center;animation:popin2 .3s cubic-bezier(.2,1.2,.4,1);}
+  @keyframes popin2{from{transform:translateY(14px);opacity:0;}}
+  .panel .hero{font-size:46px;} .panel h2{font-size:22px;}
+  .srow{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:10px;background:var(--bg2);margin:5px 0;font-size:15px;text-align:left;}
+  .srow.win{background:var(--amber);color:var(--ink-d);font-weight:900;}
+  .toast{position:fixed;top:calc(60px + var(--st));left:50%;transform:translateX(-50%);background:#fff;color:var(--ink-d);padding:9px 16px;border-radius:12px;font-weight:800;z-index:200;display:none;max-width:90vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.4);}
+  .badge{position:absolute;top:-4px;right:-4px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:900;display:none;place-items:center;padding:0 4px;} .badge.show{display:grid;}
+  .chatp{position:fixed;right:0;bottom:0;z-index:90;width:min(360px,94vw);height:min(70vh,480px);background:var(--panel);border:1px solid var(--line);border-top-left-radius:18px;display:flex;flex-direction:column;transform:translateY(105%);transition:transform .25s;padding-bottom:var(--sb);}
+  .chatp.open{transform:none;} .chath{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;font-weight:900;border-bottom:1px solid var(--line);} .chath button{background:none;border:none;color:var(--ink);font-size:18px;cursor:pointer;}
+  .msgs{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:6px;} .m{max-width:84%;padding:6px 10px;border-radius:12px;font-size:14px;background:var(--bg2);align-self:flex-start;} .m.me{align-self:flex-end;background:#2b4a7a;} .m small{display:block;font-size:11px;color:var(--mute);font-weight:800;}
+  .chatin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);} .chatin input{flex:1;}
+  @media (max-width:460px){ .brand .word{display:none;} .chip{font-size:13px;padding:3px 10px 3px 4px;} .chip .dot{width:26px;height:26px;} body.inroom #langBtn{display:none;} .top{padding:8px 10px 4px;} }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="brand"><span class="mark"><i></i><i></i><i></i><i></i></span><span class="word">Vazhi</span><span class="code" id="codeTag"></span></div>
+    <div class="row" style="gap:6px">
+      <button class="ib txt" id="langBtn">മലയാളം</button>
+      <button class="ib hide" id="chatBtn" aria-label="Chat">💬<span class="badge" id="chatBadge">0</span></button>
+      <button class="ib hide" id="peopleBtn" aria-label="Players">👥</button>
+      <button class="ib hide" id="leaveBtn" aria-label="Leave">🚪</button>
+      <button class="ib" id="soundBtn" aria-label="Sound">🔊</button>
+    </div>
+  </div>
+
+  <div class="screen" id="lobby"><div class="wrap">
+    <div class="card">
+      <h2 data-t="welcome">Race your pawn. Wall off your rivals.</h2>
+      <div class="lbl" data-t="yourName">Your name</div><input id="nameIn" maxlength="14">
+      <div class="lbl">Language · ഭാഷ</div>
+      <div class="pick" id="langPick"><button data-l="en"><b>English</b></button><button data-l="ml"><b>മലയാളം</b></button></div>
+      <div class="lbl" data-t="joinCode">Join with a code</div>
+      <div class="row"><input id="codeIn" maxlength="5" style="text-transform:uppercase;letter-spacing:3px"><button class="btn go" id="joinBtn" data-t="join">Join</button></div>
+    </div>
+    <div class="card"><h2 data-t="openRooms">Open rooms</h2><div class="rooms" id="roomList"></div></div>
+    <div class="card">
+      <h2 data-t="createRoom">Create a room</h2>
+      <div class="lbl" data-t="roomName">Room name</div><input id="roomIn" maxlength="24">
+      <div class="lbl" data-t="players">Players</div>
+      <div class="step" id="maxStep"><button data-d="-1">−</button><output>2</output><button data-d="1">+</button><span class="hint" id="wallHint"></span></div>
+      <div class="lbl" data-t="cpus">Computer players to start with</div>
+      <div class="step" id="aiStep"><button data-d="-1">−</button><output>1</output><button data-d="1">+</button></div>
+      <button class="btn go" id="createBtn" style="width:100%;margin-top:14px" data-t="create">Create room</button>
+    </div>
+    <div class="foot">Vazhi · version 1.0</div>
+  </div></div>
+
+  <div class="screen hidden" id="wait"><div class="wrap">
+    <div class="card" style="text-align:center">
+      <div class="lbl" data-t="shareCode">Room code — share it with friends</div>
+      <div class="big" id="codeBig"></div>
+      <div class="lbl" id="seatCount"></div>
+      <div class="seats" id="seatList"></div>
+      <div id="hostBox" style="display:none"><button class="btn" id="addAiBtn" data-t="addCpu">Add computer player</button> <button class="btn go" id="startBtn" data-t="start">Start game</button></div>
+      <p id="waitNote" style="color:var(--mute);font-size:14px"></p>
+      <div class="rules" id="rulesBox"></div>
+      <button class="btn ghost" id="leaveWaitBtn" style="margin-top:12px" data-t="leave">Leave room</button>
+    </div>
+  </div></div>
+
+  <div class="screen hidden" id="game">
+    <div class="players" id="playersBar"></div>
+    <div class="boardwrap" id="boardwrap"><div class="board" id="board"></div></div>
+    <div class="status"><div class="who" id="who"></div><div class="log" id="log"></div></div>
+    <div class="actions" id="actions"></div>
+  </div>
+</div>
+
+<div class="overlay hidden" id="endOv"><div class="panel"><div class="hero" id="endIcon"></div><h2 id="endMsg"></h2><div id="score"></div>
+  <button class="btn go" id="againBtn" style="width:100%;display:none;margin:10px 0"></button><button class="btn" id="lobbyBtn" style="width:100%"></button></div></div>
+<div class="overlay hidden" id="confOv"><div class="panel"><h2 id="confT"></h2><p id="confX" style="color:var(--mute);margin:0 0 14px"></p>
+  <button class="btn danger" id="confY" style="width:100%;margin-bottom:10px"></button><button class="btn" id="confN" style="width:100%"></button></div></div>
+<div class="overlay hidden" id="peopleOv"><div class="panel" id="peoplePanel"></div></div>
+<div class="toast" id="toast" role="status"></div>
+<div class="chatp" id="chatp"><div class="chath"><span data-t="chat">Room chat</span><button id="chatClose">✕</button></div><div class="msgs" id="msgs"></div>
+  <div class="chatin"><input id="chatText" maxlength="300" autocomplete="off"><button class="btn go" id="chatSend" data-t="send">Send</button></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* ---------- language ---------- */
+const T={en:{
+  welcome:"Race your pawn. Wall off your rivals.", yourName:"Your name", namePh:"What should we call you?", joinCode:"Join with a code", codePh:"5-letter code", join:"Join",
+  openRooms:"Open rooms", noRooms:"No open rooms right now. Create one below and share the code.", createRoom:"Create a room", roomName:"Room name", roomPh:"Evening match",
+  players:"Players", cpus:"Computer players to start with", create:"Create room", wallsEach:"{n} walls each", shareCode:"Room code — share it with friends", seats:"{a} of {b} seats filled",
+  openSeat:"Open seat", you:"you", addCpu:"Add computer player", start:"Start game", leave:"Leave room", needTwo:"You need at least 2 players. Invite a friend or add a computer player.",
+  hostStart:"Start whenever everyone’s in.", waitHost:"Waiting for the host to start…", chat:"Room chat", send:"Send", cancel:"Cancel", close:"Close",
+  rules:"<b>How to play.</b> Your pawn starts in the middle of your edge; reach <b>any square on the opposite edge</b> first to win. Each turn, <b>move one square</b> (no diagonals, not through walls) or <b>place a wall</b> across two squares. A pawn right next to you can be <b>jumped</b>; if the square behind it is blocked you may jump diagonally instead. Walls are permanent and may never seal a player off. 10 walls each with 2 players, 7 with 3, 5 with 4. Out of walls? You must move.",
+  joined:"{name} joined", left:"{name} left", leftGame:"{name} left the game", removed:"{name} was removed by the host", back:"{name} is back 👋", lostConn:"{name} lost connection — waiting for them to come back…", raw:"{text}",
+  "vz.start":"Game on! {name} goes first.", "vz.moved":"{name} moved", "vz.wall":"{name} placed a wall ({n} left)", "vz.reached":"{name} reached the other side — {place}! 🏁", "vz.won":"{name} wins! 🏆",
+  "r.vzWin":"reached the other side first! 🏆", "r.finish":"reached the other side — {place}! 🏁",
+  yourTurn:"Your turn", yourTurnBang:"Your turn!", playing:"{name} is playing", moveOrWall:"Your turn — tap a glowing square to move, or place a wall", tapGroove:"Tap a groove between squares to place the wall",
+  noWalls:"Your turn — no walls left, move your pawn", placeWall:"Place a wall", movePawn:"Move pawn", wallsLeft:"{n} walls", flip:"Flip wall", tagTurn:"Playing", tagWin:"Winner 🏆", tagDone:"{place} 🏁", tagRecon:"reconnecting…",
+  endWin:"You reached the other side first! 🏆", endOther:"{name} won", order:"Finishing order", reached:"reached", away:"{n} away", unused:"{n} walls unused", soFar:"This room so far", again:"Play again", toLobby:"Back to lobby",
+  lostToast:"Connection lost — reconnecting…", kicked:"{by} removed you from the room", leaveT:"Leave this room?", leaveIn:"A computer player will take over your pawn so the others can keep playing.", leaveOut:"You can join again with the room code.",
+  peopleT:"Players in this room", peopleS:"You created this room, so you can remove anyone.", host:"host", cpu:"computer", remove:"Remove", removeT:"Remove {name}?", removeIn:"A computer player takes over their pawn for the rest of this game.", removeOut:"They’ll go back to the lobby.", cpuBetween:"Computer players can be removed between games.",
+  langBtn:"മലയാളം", typeCode:"Type the 5-letter room code first",
+ }, ml:{
+  welcome:"കരു ഓടിക്കൂ. എതിരാളികളെ മതിൽ കെട്ടി തടയൂ.", yourName:"നിങ്ങളുടെ പേര്", namePh:"എന്ത് വിളിക്കണം?", joinCode:"കോഡ് ഉപയോഗിച്ച് ചേരുക", codePh:"5 അക്ഷര കോഡ്", join:"ചേരുക",
+  openRooms:"തുറന്ന റൂമുകൾ", noRooms:"ഇപ്പോൾ തുറന്ന റൂമുകൾ ഇല്ല. താഴെ ഒന്ന് ഉണ്ടാക്കി കോഡ് പങ്കിടൂ.", createRoom:"റൂം ഉണ്ടാക്കുക", roomName:"റൂമിന്റെ പേര്", roomPh:"വൈകുന്നേരത്തെ കളി",
+  players:"കളിക്കാർ", cpus:"തുടക്കത്തിൽ കമ്പ്യൂട്ടർ കളിക്കാർ", create:"റൂം ഉണ്ടാക്കുക", wallsEach:"ഓരോരുത്തർക്കും {n} മതിൽ", shareCode:"റൂം കോഡ് — കൂട്ടുകാർക്ക് പങ്കിടൂ", seats:"{b}-ൽ {a} സീറ്റ് നിറഞ്ഞു",
+  openSeat:"ഒഴിവുള്ള സീറ്റ്", you:"നിങ്ങൾ", addCpu:"കമ്പ്യൂട്ടർ കളിക്കാരനെ ചേർക്കുക", start:"കളി തുടങ്ങുക", leave:"റൂം വിടുക", needTwo:"കുറഞ്ഞത് 2 പേർ വേണം. കൂട്ടുകാരെ ക്ഷണിക്കുക, അല്ലെങ്കിൽ കമ്പ്യൂട്ടറിനെ ചേർക്കുക.",
+  hostStart:"എല്ലാവരും എത്തിയാൽ തുടങ്ങാം.", waitHost:"ഹോസ്റ്റ് തുടങ്ങാൻ കാത്തിരിക്കുന്നു…", chat:"റൂം ചാറ്റ്", send:"അയയ്ക്കുക", cancel:"റദ്ദാക്കുക", close:"അടയ്ക്കുക",
+  rules:"<b>കളിക്കുന്ന വിധം.</b> നിങ്ങളുടെ കരു സ്വന്തം അരികിന്റെ നടുവിൽ നിന്ന് തുടങ്ങുന്നു; <b>എതിർവശത്തെ ഏതെങ്കിലും കളത്തിൽ</b> ആദ്യം എത്തിയാൽ ജയം. ഓരോ ഊഴത്തിലും <b>ഒരു കളം നീങ്ങുക</b> (കോണായി പറ്റില്ല, മതിലിലൂടെ പറ്റില്ല) അല്ലെങ്കിൽ രണ്ട് കളത്തിന് കുറുകെ <b>ഒരു മതിൽ വെക്കുക</b>. തൊട്ടടുത്ത കരുവിനെ <b>ചാടിക്കടക്കാം</b>; പിന്നിലെ കളം അടഞ്ഞതാണെങ്കിൽ കോണായി ചാടാം. മതിലുകൾ സ്ഥിരമാണ്; ആരെയും പൂർണ്ണമായി പൂട്ടരുത്. 2 പേർക്ക് 10 മതിൽ വീതം, 3 പേർക്ക് 7, 4 പേർക്ക് 5. മതിൽ തീർന്നാൽ നീങ്ങണം.",
+  joined:"{name} ചേർന്നു", left:"{name} പോയി", leftGame:"{name} കളി വിട്ടു", removed:"{name}-നെ ഹോസ്റ്റ് പുറത്താക്കി", back:"{name} തിരിച്ചെത്തി 👋", lostConn:"{name}-ന്റെ കണക്ഷൻ പോയി — കാത്തിരിക്കുന്നു…", raw:"{text}",
+  "vz.start":"കളി തുടങ്ങി! {name} ആദ്യം.", "vz.moved":"{name} നീങ്ങി", "vz.wall":"{name} മതിൽ വെച്ചു ({n} ബാക്കി)", "vz.reached":"{name} മറുകര എത്തി — {place}! 🏁", "vz.won":"{name} ജയിച്ചു! 🏆",
+  "r.vzWin":"ആദ്യം മറുകര എത്തി! 🏆", "r.finish":"മറുകര എത്തി — {place}! 🏁",
+  yourTurn:"നിങ്ങളുടെ ഊഴം", yourTurnBang:"നിങ്ങളുടെ ഊഴം!", playing:"{name} കളിക്കുന്നു", moveOrWall:"നിങ്ങളുടെ ഊഴം — തിളങ്ങുന്ന കളത്തിൽ ടാപ്പ് ചെയ്ത് നീങ്ങുക, അല്ലെങ്കിൽ മതിൽ വെക്കുക", tapGroove:"കളങ്ങൾക്കിടയിലെ വരയിൽ ടാപ്പ് ചെയ്ത് മതിൽ വെക്കുക",
+  noWalls:"നിങ്ങളുടെ ഊഴം — മതിൽ തീർന്നു, കരു നീക്കണം", placeWall:"മതിൽ വെക്കുക", movePawn:"കരു നീക്കുക", wallsLeft:"{n} മതിൽ", flip:"മതിൽ തിരിക്കുക", tagTurn:"കളിക്കുന്നു", tagWin:"ജേതാവ് 🏆", tagDone:"{place} 🏁", tagRecon:"തിരിച്ചു വരുന്നു…",
+  endWin:"നിങ്ങൾ ആദ്യം മറുകര എത്തി! 🏆", endOther:"{name} ജയിച്ചു", order:"എത്തിയ ക്രമം", reached:"എത്തി", away:"{n} അകലെ", unused:"{n} മതിൽ ബാക്കി", soFar:"ഈ റൂമിൽ ഇതുവരെ", again:"വീണ്ടും കളിക്കാം", toLobby:"ലോബിയിലേക്ക്",
+  lostToast:"കണക്ഷൻ പോയി — വീണ്ടും കണക്ട് ചെയ്യുന്നു…", kicked:"{by} നിങ്ങളെ റൂമിൽ നിന്ന് പുറത്താക്കി", leaveT:"റൂം വിടണോ?", leaveIn:"നിങ്ങളുടെ കരു കമ്പ്യൂട്ടർ കളിക്കും; മറ്റുള്ളവർക്ക് തുടരാം.", leaveOut:"റൂം കോഡ് ഉപയോഗിച്ച് വീണ്ടും ചേരാം.",
+  peopleT:"ഈ റൂമിലെ കളിക്കാർ", peopleS:"റൂം നിങ്ങളുടേതാണ്; ആരെയും പുറത്താക്കാം.", host:"ഹോസ്റ്റ്", cpu:"കമ്പ്യൂട്ടർ", remove:"പുറത്താക്കുക", removeT:"{name}-നെ പുറത്താക്കണോ?", removeIn:"ബാക്കി കളി അവരുടെ കരു കമ്പ്യൂട്ടർ നീക്കും.", removeOut:"അവർ ലോബിയിലേക്ക് പോകും.", cpuBetween:"കമ്പ്യൂട്ടർ കളിക്കാരെ കളികൾക്കിടയിൽ മാത്രം മാറ്റാം.",
+  langBtn:"English", typeCode:"ആദ്യം 5 അക്ഷര റൂം കോഡ് ടൈപ്പ് ചെയ്യുക",
+ }};
+let LANG=(function(){ try{ return localStorage.getItem("vazhi_lang")||"en"; }catch(e){ return "en"; } })();
+const ord=n=>{ n=+n||0; if(LANG==="ml") return n+"-ാമത്"; const s=["th","st","nd","rd"],v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); };
+function t(k,p){ let s=(T[LANG]&&T[LANG][k])||T.en[k]||k; if(p) for(const q in p){ let v=p[q]; if(q==="place") v=ord(v); s=s.split("{"+q+"}").join(v==null?"":v); } return s; }
+const fmt=m=>!m?"":typeof m==="string"?m:t(m.k,m.p||{});
+function setLang(l){ LANG=l; try{ localStorage.setItem("vazhi_lang",l); }catch(e){} document.documentElement.lang=l;
+  document.querySelectorAll("[data-t]").forEach(el=>el.innerHTML=t(el.dataset.t));
+  $("#nameIn").placeholder=t("namePh"); $("#codeIn").placeholder=t("codePh"); $("#roomIn").placeholder=t("roomPh"); $("#chatText").placeholder=t("chat");
+  $("#langBtn").textContent=t("langBtn"); document.querySelectorAll("#langPick button").forEach(b=>b.classList.toggle("on",b.dataset.l===l));
+  $("#rulesBox").innerHTML=t("rules"); syncSteps(); if(S) render(null); }
+
+/* ---------- sound ---------- */
+let AC=null, soundOn=true;
+function tone(f,d=.12,type="triangle",g=.15,delay=0){ if(!soundOn) return; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume();
+  const o=AC.createOscillator(), v=AC.createGain(); o.type=type; o.frequency.value=f; v.gain.value=0; o.connect(v); v.connect(AC.destination);
+  const s=AC.currentTime+delay; v.gain.setValueAtTime(0,s); v.gain.linearRampToValueAtTime(g,s+.01); v.gain.exponentialRampToValueAtTime(.001,s+d); o.start(s); o.stop(s+d+.02); }catch(e){} }
+const Snd={ click:()=>tone(660,.06,"square",.06), move:()=>tone(520,.1), wall:()=>{tone(180,.18,"sawtooth",.12);tone(120,.22,"sawtooth",.1,.04);}, turn:()=>{[587,784,988].forEach((f,i)=>tone(f,.16,"triangle",.17,i*.08));},
+  win:()=>{[523,659,784,1046].forEach((f,i)=>tone(f,.35,"triangle",.18,i*.1));}, err:()=>tone(200,.15,"square",.08), msg:()=>tone(880,.08,"sine",.1) };
+
+/* ---------- state ---------- */
+let socket, S=null, myName="", maxPlayers=2, aiSeats=1, wallMode=false, wallO="h", chatOpen=false, unread=0;
+const COLORS=["#3b82f6","#e8505b","#3dc47a","#a855f7"];
+const colorOf=i=>COLORS[i%4];
+const SESSION="vazhi_session";
+function saveSession(){ try{ if(S&&S.roomId&&S.token) localStorage.setItem(SESSION,JSON.stringify({roomId:S.roomId,token:S.token,name:myName})); }catch(e){} }
+function clearSession(){ try{ localStorage.removeItem(SESSION); }catch(e){} }
+function toast(m,ms=2200){ const x=$("#toast"); x.textContent=m; x.style.display="block"; clearTimeout(toast._t); toast._t=setTimeout(()=>x.style.display="none",ms); }
+function show(id){ ["lobby","wait","game"].forEach(s=>$("#"+s).classList.toggle("hidden",s!==id)); }
+
+function connect(){
+  socket=io();
+  socket.on("connect",()=>{ $("#toast").style.display="none"; let sess=null; try{ sess=JSON.parse(localStorage.getItem(SESSION)||"null"); }catch(e){}
+    if(!sess) return; if(sess.name&&!myName) myName=sess.name; socket.emit("rejoin",sess,res=>{ if(!(res&&res.ok)){ clearSession(); if(S) backToLobby(); } }); });
+  socket.on("disconnect",()=>{ if(S){ const x=$("#toast"); x.textContent=t("lostToast"); x.style.display="block"; clearTimeout(toast._t); } });
+  socket.on("lobby",rooms=>renderLobby(rooms));
+  socket.on("state",st=>{ const prev=S; S=st; if(st.me>=0&&st.players[st.me]) myName=st.players[st.me].name; saveSession(); render(prev); });
+  socket.on("err",m=>{ Snd.err(); toast(m); });
+  socket.on("chat",m=>addChat(m));
+  socket.on("react",ev=>{ if(!S||!S.game) return; const who=ev.index===S.me?t("you"):esc(ev.name); pop(`${who} ${esc(fmt(ev.m))}`,"soft"); if(ev.kind==="finish"&&ev.index===S.me) Snd.win(); });
+  socket.on("kicked",({by})=>{ backToLobby(); toast(t("kicked",{by}),3500); });
+}
+function renderLobby(rooms){ const L=$("#roomList"); L.innerHTML=""; if(!rooms.length){ L.innerHTML=`<div class="empty">${t("noRooms")}</div>`; return; }
+  rooms.forEach(r=>{ const d=document.createElement("div"); d.className="room"; d.innerHTML=`<div><b>${esc(r.name)}</b><small>${t("seats",{a:r.players,b:r.maxPlayers})} · ${esc(r.id)}</small></div>`;
+    const b=document.createElement("button"); b.className="btn go"; b.textContent=t("join"); b.onclick=()=>{ Snd.click(); joinRoom(r.id); }; d.appendChild(b); L.appendChild(d); }); }
+const getName=()=>$("#nameIn").value.trim()||("Player"+Math.floor(Math.random()*900+100));
+function createRoom(){ myName=getName(); socket.emit("createRoom",{name:myName,roomName:$("#roomIn").value.trim(),maxPlayers,aiSeats},res=>{ if(!(res&&res.ok)) toast(res&&res.msg||"Could not create"); }); }
+function joinRoom(code){ myName=getName(); socket.emit("joinRoom",{roomId:code,name:myName},res=>{ if(!(res&&res.ok)) toast(res&&res.msg||"Could not join"); }); }
+function syncSteps(){ aiSeats=Math.min(aiSeats,maxPlayers-1); $("#maxStep output").textContent=maxPlayers; $("#aiStep output").textContent=aiSeats;
+  $("#wallHint").textContent=t("wallsEach",{n:maxPlayers===2?10:maxPlayers===3?7:5});
+  $("#maxStep [data-d='-1']").disabled=maxPlayers<=2; $("#maxStep [data-d='1']").disabled=maxPlayers>=4; $("#aiStep [data-d='-1']").disabled=aiSeats<=0; $("#aiStep [data-d='1']").disabled=aiSeats>=maxPlayers-1; }
+
+/* ---------- render ---------- */
+function render(prev){
+  if(!S) return;
+  $("#codeTag").textContent=S.roomId||""; ["chatBtn","leaveBtn"].forEach(id=>$("#"+id).classList.remove("hide")); document.body.classList.add("inroom");
+  $("#peopleBtn").classList.toggle("hide",S.hostId!==socket.id);
+  if(!S.started){ renderWait(); return; }
+  show("game"); renderGame(prev);
+}
+function renderWait(){
+  show("wait"); $("#codeBig").textContent=S.roomId;
+  const L=$("#seatList"); L.innerHTML="";
+  const host=S.hostId===socket.id;
+  S.players.forEach(p=>{ const d=document.createElement("div"); d.className="seat"; d.innerHTML=`<span class="dot" style="background:${colorOf(p.index)}">${p.isAI?"🤖":esc(p.name.charAt(0).toUpperCase())}</span><span>${esc(p.name)}${p.index===S.me?" ("+t("you")+")":""}</span>`;
+    if(host&&p.index!==S.me){ const x=document.createElement("button"); x.className="x"; x.textContent="✕"; x.onclick=()=>askRemove(p); d.appendChild(x); } L.appendChild(d); });
+  for(let i=S.players.length;i<S.maxPlayers;i++){ const d=document.createElement("div"); d.className="seat open"; d.textContent=t("openSeat"); L.appendChild(d); }
+  $("#seatCount").textContent=t("seats",{a:S.players.length,b:S.maxPlayers});
+  $("#hostBox").style.display=host?"block":"none"; $("#startBtn").disabled=S.players.length<2; $("#addAiBtn").disabled=S.players.length>=S.maxPlayers;
+  $("#waitNote").textContent=host?(S.players.length<2?t("needTwo"):t("hostStart")):t("waitHost");
+}
+let popBusy=false, popQ=[];
+function pop(html,cls=""){ popQ.push({html,cls}); if(!popBusy) nextPop(); }
+function nextPop(){ const it=popQ.shift(); if(!it){ popBusy=false; return; } popBusy=true; const d=document.createElement("div"); d.className="pop "+it.cls; d.innerHTML=it.html; $("#boardwrap").appendChild(d); setTimeout(()=>{ d.remove(); nextPop(); },1500); }
+
+function renderGame(prev){
+  const g=S.game, pg=prev&&prev.game?prev.game:null, myTurn=g.cur===S.me&&!g.over;
+  if(!myTurn) wallMode=false;
+  const nm=i=>i===S.me?t("you"):(S.players[i]?S.players[i].name:"");
+  // players bar
+  const P=$("#playersBar"); P.innerHTML="";
+  S.players.forEach(p=>{ const i=p.index, fin=g.finished.indexOf(i); const d=document.createElement("div");
+    d.className="chip"+(g.cur===i&&!g.over?" turn":"")+(g.done[i]?" done":"")+(!p.isAI&&p.connected===false?" off":"");
+    const tag=!p.isAI&&p.connected===false?`<span class="tag">${t("tagRecon")}</span>`:fin===0?`<span class="tag">${t("tagWin")}</span>`:fin>0?`<span class="tag">${t("tagDone",{place:fin+1})}</span>`:g.cur===i&&!g.over?`<span class="tag">${t("tagTurn")}</span>`:"";
+    d.innerHTML=`<span class="dot" style="background:${colorOf(i)}">${p.isAI?"🤖":esc(p.name.charAt(0).toUpperCase())}</span><span class="nm">${i===S.me?t("you"):esc(p.name)}</span><span class="w">🧱<b>${g.wallsLeft[i]}</b></span>${tag}`;
+    P.appendChild(d); });
+  // board
+  const B=$("#board"), W=$("#boardwrap").getBoundingClientRect(); B.style.setProperty("--bmax",Math.min(W.width-20,W.height-12)+"px");
+  B.classList.toggle("wallmode",wallMode&&myTurn);
+  const can={}; (g.moves||[]).forEach(m=>can[m.r+","+m.c]=1); const lm=g.lastMove;
+  let svg=`<svg viewBox="-0.25 -0.25 9.5 9.5" xmlns="http://www.w3.org/2000/svg">`;
+  g.sides.forEach((sd,i)=>{ const col=colorOf(i); if(sd===0) svg+=`<rect class="goalbar" x="0" y="-0.16" width="9" height=".1" rx=".04" fill="${col}"/>`; else if(sd===1) svg+=`<rect class="goalbar" x="0" y="9.06" width="9" height=".1" rx=".04" fill="${col}"/>`;
+    else if(sd===2) svg+=`<rect class="goalbar" x="9.06" y="0" width=".1" height="9" rx=".04" fill="${col}"/>`; else svg+=`<rect class="goalbar" x="-0.16" y="0" width=".1" height="9" rx=".04" fill="${col}"/>`; });
+  for(let r=0;r<9;r++) for(let c=0;c<9;c++){ const ok=myTurn&&!wallMode&&can[r+","+c], last=lm&&lm.kind==="move"&&lm.to.r===r&&lm.to.c===c;
+    svg+=`<rect class="sq${ok?" can":""}${last?" last":""}" x="${c+0.05}" y="${r+0.05}" width=".9" height=".9" rx=".1" data-r="${r}" data-c="${c}"/>`; }
+  g.walls.forEach(w=>{ const nw=lm&&lm.kind==="wall"&&lm.w.r===w.r&&lm.w.c===w.c&&lm.w.o===w.o;
+    svg+=w.o==="h"?`<rect class="wall${nw?" new":""}" x="${w.c+0.07}" y="${w.r+0.92}" width="1.86" height=".16" rx=".05"/>`:`<rect class="wall${nw?" new":""}" x="${w.c+0.92}" y="${w.r+0.07}" width=".16" height="1.86" rx=".05"/>`; });
+  if(myTurn&&wallMode&&g.wallsLeft[S.me]>0){ const have=new Set(g.walls.map(w=>w.o+w.r+","+w.c));
+    for(let r=0;r<8;r++) for(let c=0;c<8;c++){ if(wallO==="h"&&!have.has("h"+r+","+c)) svg+=`<rect class="slot" data-o="h" data-r="${r}" data-c="${c}" x="${c+0.1}" y="${r+0.78}" width="1.8" height=".44" rx=".08"/>`;
+      if(wallO==="v"&&!have.has("v"+r+","+c)) svg+=`<rect class="slot" data-o="v" data-r="${r}" data-c="${c}" x="${c+0.78}" y="${r+0.1}" width=".44" height="1.8" rx=".08"/>`; } }
+  g.pawns.forEach((pw,i)=>{ const p=S.players[i]; if(!p) return; svg+=`<g class="pawn${g.cur===i&&!g.over?" turn":""}${g.done[i]?" done":""}" style="transform:translate(${pw.c+0.5}px,${pw.r+0.5}px)"><ellipse cx="0" cy=".3" rx=".3" ry=".08" fill="rgba(0,0,0,.35)"/><circle class="body" cx="0" cy="0" r=".36" fill="${colorOf(i)}"/><text y=".02">${p.isAI?"🤖":esc(p.name.charAt(0).toUpperCase())}</text></g>`; });
+  B.innerHTML=svg+"</svg>";
+  if(myTurn){ B.querySelectorAll(".sq.can").forEach(el=>el.onclick=()=>{ Snd.move(); socket.emit("vzMove",{r:+el.dataset.r,c:+el.dataset.c}); });
+    B.querySelectorAll(".slot").forEach(el=>el.onclick=()=>{ wallMode=false; socket.emit("vzWall",{r:+el.dataset.r,c:+el.dataset.c,o:el.dataset.o}); }); }
+  if(pg&&lm&&JSON.stringify(pg.lastMove)!==JSON.stringify(lm)){ if(lm.kind==="wall") Snd.wall(); else if(lm.i!==S.me) Snd.move(); }
+  // status
+  const who=$("#who"), cur=S.players[g.cur];
+  if(g.over){ who.className="who"; who.textContent=g.winner===myName?t("endWin"):t("endOther",{name:g.winner}); }
+  else if(myTurn){ who.className="who me"; who.textContent=wallMode?t("tapGroove"):g.wallsLeft[S.me]>0?t("moveOrWall"):t("noWalls"); }
+  else { who.className="who"; who.textContent=t("playing",{name:cur?cur.name:"…"}); }
+  const log=(g.log||[]).filter(Boolean); $("#log").textContent=log.length?fmt(log[log.length-1]):"";
+  if(myTurn&&prev&&(!pg||pg.cur!==g.cur)){ Snd.turn(); pop("👉 "+t("yourTurnBang")); if(navigator.vibrate) navigator.vibrate(60); }
+  // actions
+  const A=$("#actions"); A.innerHTML="";
+  if(myTurn&&g.wallsLeft[S.me]>0){ const b=document.createElement("button"); b.className="btn "+(wallMode?"":"amber");
+    b.innerHTML=wallMode?t("movePawn"):`${t("placeWall")} 🧱<small>${t("wallsLeft",{n:g.wallsLeft[S.me]})}</small>`; b.onclick=()=>{ Snd.click(); wallMode=!wallMode; render(null); }; A.appendChild(b);
+    if(wallMode){ const o=document.createElement("button"); o.className="btn"; o.innerHTML=(wallO==="h"?"▬ → ▮":"▮ → ▬")+`<small>${t("flip")}</small>`; o.onclick=()=>{ Snd.click(); wallO=wallO==="h"?"v":"h"; render(null); }; A.appendChild(o); } }
+  if(g.over) showEnd(g); else $("#endOv").classList.add("hidden");
+}
+function showEnd(g){
+  const iWon=g.winner===myName, sc=g.scores||{order:[],tally:[]};
+  $("#endIcon").textContent=iWon?"🏆":"🏁"; $("#endMsg").textContent=iWon?t("endWin"):t("endOther",{name:g.winner});
+  const sb=$("#score"); sb.innerHTML=`<div class="lbl">${t("order")}</div>`;
+  sc.order.forEach((o,k)=>{ const r=document.createElement("div"); r.className="srow"+(k===0?" win":""); r.innerHTML=`<span>${ord(k+1)} · ${esc(o.name)}${k===0?" 👑":""}</span><span>${o.reached?t("reached"):t("away",{n:o.dist})} · ${t("unused",{n:o.walls})}</span>`; sb.appendChild(r); });
+  const tl=(sc.tally||[]).filter(x=>x.wins).sort((a,b)=>b.wins-a.wins);
+  if(tl.length){ sb.insertAdjacentHTML("beforeend",`<div class="lbl">${t("soFar")}</div>`); tl.forEach(x=>{ const r=document.createElement("div"); r.className="srow"; r.innerHTML=`<span>${esc(x.name)}</span><span>🏆 ${x.wins}</span>`; sb.appendChild(r); }); }
+  const host=S.hostId===socket.id; $("#againBtn").style.display=host?"block":"none"; $("#againBtn").textContent=t("again"); $("#lobbyBtn").textContent=t("toLobby");
+  if($("#endOv").classList.contains("hidden")&&iWon) Snd.win();
+  $("#endOv").classList.remove("hidden");
+}
+/* ---------- people / confirm / chat ---------- */
+function confirmBox(title,text,yes,fn){ $("#confT").textContent=title; $("#confX").textContent=text; $("#confY").textContent=yes; $("#confN").textContent=t("cancel");
+  $("#confY").onclick=()=>{ $("#confOv").classList.add("hidden"); fn(); }; $("#confN").onclick=()=>$("#confOv").classList.add("hidden"); $("#confOv").classList.remove("hidden"); }
+function askRemove(p){ const inGame=S.started&&S.game&&!S.game.over; confirmBox(t("removeT",{name:p.name}),inGame&&!p.isAI?t("removeIn"):t("removeOut"),t("remove"),()=>socket.emit("kick",{target:p.index})); }
+function openPeople(){ const inGame=S.started&&S.game&&!S.game.over; const P=$("#peoplePanel");
+  P.innerHTML=`<h2>${t("peopleT")}</h2><p style="color:var(--mute);margin:0 0 10px">${t("peopleS")}</p>`+S.players.map(p=>{ const gone=/\((left|removed)\)$/.test(p.name);
+    const sub=p.index===S.me?t("host"):p.isAI?t("cpu"):""; const can=p.index!==S.me&&!gone&&!(p.isAI&&inGame);
+    return `<div class="srow"><span><span class="dot" style="display:inline-grid;background:${colorOf(p.index)};vertical-align:middle;margin-right:6px">${p.isAI?"🤖":esc(p.name.charAt(0).toUpperCase())}</span>${esc(p.name)} <small style="color:var(--mute)">${sub}</small></span>${can?`<button class="btn danger" style="padding:6px 12px;font-size:13px" data-k="${p.index}">${t("remove")}</button>`:""}</div>`; }).join("")
+    +(inGame?`<p style="color:var(--mute);font-size:13px">${t("cpuBetween")}</p>`:"")+`<button class="btn" id="peopleClose" style="width:100%;margin-top:8px">${t("close")}</button>`;
+  P.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{ $("#peopleOv").classList.add("hidden"); askRemove(S.players[+b.dataset.k]); });
+  $("#peopleClose").onclick=()=>$("#peopleOv").classList.add("hidden"); $("#peopleOv").classList.remove("hidden"); }
+function addChat(m){ const box=$("#msgs"); const d=document.createElement("div"); d.className="m"+(m.from===myName?" me":""); d.innerHTML=`<small>${esc(m.from)}</small>${esc(m.text)}`; box.appendChild(d); box.scrollTop=box.scrollHeight;
+  if(!chatOpen&&m.from!==myName){ unread++; const b=$("#chatBadge"); b.textContent=unread; b.classList.add("show"); Snd.msg(); } }
+function openChat(o){ chatOpen=o; $("#chatp").classList.toggle("open",o); if(o){ unread=0; $("#chatBadge").classList.remove("show"); $("#chatText").focus(); } }
+function backToLobby(){ socket.emit("leaveRoom"); clearSession(); S=null; wallMode=false; $("#msgs").innerHTML=""; openChat(false);
+  ["chatBtn","leaveBtn","peopleBtn"].forEach(id=>$("#"+id).classList.add("hide")); $("#codeTag").textContent=""; document.body.classList.remove("inroom"); $("#endOv").classList.add("hidden"); $("#confOv").classList.add("hidden"); $("#peopleOv").classList.add("hidden"); show("lobby"); socket.emit("listRooms"); }
+
+/* ---------- wire ---------- */
+$("#langBtn").onclick=()=>{ Snd.click(); setLang(LANG==="ml"?"en":"ml"); };
+$("#langPick").addEventListener("click",e=>{ const b=e.target.closest("button"); if(b){ Snd.click(); setLang(b.dataset.l); } });
+$("#maxStep").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; Snd.click(); maxPlayers=Math.max(2,Math.min(4,maxPlayers+(+b.dataset.d))); syncSteps(); });
+$("#aiStep").addEventListener("click",e=>{ const b=e.target.closest("button"); if(!b) return; Snd.click(); aiSeats=Math.max(0,Math.min(maxPlayers-1,aiSeats+(+b.dataset.d))); syncSteps(); });
+$("#createBtn").onclick=()=>{ Snd.click(); createRoom(); };
+$("#joinBtn").onclick=()=>{ const c=$("#codeIn").value.trim().toUpperCase(); if(c){ Snd.click(); joinRoom(c); } else toast(t("typeCode")); };
+$("#codeIn").addEventListener("keydown",e=>{ if(e.key==="Enter") $("#joinBtn").click(); });
+$("#addAiBtn").onclick=()=>{ Snd.click(); socket.emit("addAI"); }; $("#startBtn").onclick=()=>{ Snd.click(); socket.emit("startGame"); };
+$("#leaveWaitBtn").onclick=()=>backToLobby(); $("#lobbyBtn").onclick=()=>backToLobby();
+$("#againBtn").onclick=()=>{ Snd.click(); $("#endOv").classList.add("hidden"); socket.emit("newRound"); };
+$("#leaveBtn").onclick=()=>{ Snd.click(); const inGame=S&&S.started&&S.game&&!S.game.over; confirmBox(t("leaveT"),inGame?t("leaveIn"):t("leaveOut"),t("leave"),()=>backToLobby()); };
+$("#peopleBtn").onclick=()=>{ Snd.click(); openPeople(); };
+$("#chatBtn").onclick=()=>{ Snd.click(); openChat(!chatOpen); }; $("#chatClose").onclick=()=>openChat(false);
+function sendChat(){ const i=$("#chatText"); const v=i.value.trim(); if(!v) return; socket.emit("chat",{text:v}); i.value=""; }
+$("#chatSend").onclick=sendChat; $("#chatText").addEventListener("keydown",e=>{ if(e.key==="Enter") sendChat(); });
+$("#soundBtn").onclick=()=>{ soundOn=!soundOn; $("#soundBtn").textContent=soundOn?"🔊":"🔇"; if(soundOn) Snd.click(); };
+addEventListener("resize",()=>{ if(S&&S.started) render(null); });
+setLang(LANG); connect();
+})();
+</script>
+</body>
+</html>
